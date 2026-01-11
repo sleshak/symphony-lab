@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Список задач{% endblock %}
+
+{% block body %}
+<div class="container">
+    <h1>Задачи</h1>
+
+    <a href="{{ path('task_create') }}" class="add-btn">+ Добавить задачу</a>
+
+    {% if tasks|length > 0 %}
+    <div class="task-list">
+        {% for task in tasks %}
+            <div class="task-item">
+                <span class="task-title {{ task.completed ? 'task-completed' : '' }}">
+                    {{ task.title }}
+                </span>
+                <div class="task-actions">
+                    <form action="{{ path('task_toggle', {'id': task.id}) }}" method="POST" style="display: inline;">
+                        <input type="hidden" name="_token" value="{{ csrf_token('toggle' ~ task.id) }}">
+                        <button type="submit" class="btn btn-toggle" title="Отметить {{ task.completed ? 'невыполненной' : 'выполненной' }}">
+                            {{ task.completed ? '✓' : '○' }}
+                        </button>
+                    </form>
+                    <form action="{{ path('task_delete', {'id': task.id}) }}" method="POST" style="display: inline;"
+                          onsubmit="return confirm('Удалить задачу?')">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ task.id) }}">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="btn btn-delete" title="Удалить">
+                            ×
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>Нет задач</p>
+        <a href="{{ path('task_create') }}" class="add-btn">Создать первую задачу</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
